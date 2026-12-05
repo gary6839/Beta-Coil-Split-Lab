@@ -513,6 +513,35 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
 :root[data-theme="dark"] .sheet { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900' fill='none' stroke='%23e3a44c' stroke-opacity='0.07' stroke-width='1.2'><circle cx='450' cy='300' r='260'/><circle cx='450' cy='300' r='170'/><circle cx='150' cy='700' r='300'/><circle cx='780' cy='760' r='220'/><path d='M450 0 V900 M0 300 H900' stroke-dasharray='6 10'/></svg>"), radial-gradient(ellipse at 50% 30%, rgba(160,90,35,0.30), rgba(0,0,0,0) 75%); background-size: 900px 900px, 100% 100%; background-position: center top, center; border: 1px solid #6b4425; box-shadow: inset 0 0 70px rgba(0,0,0,0.45), 0 4px 22px rgba(0,0,0,0.6); }
 :root[data-theme="dark"] header h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] legend, :root[data-theme="dark"] details.card > summary { font-family: var(--display); font-style: normal; font-weight: 600; letter-spacing: 0.01em; }
 :root[data-theme="dark"] header h1::before { content: ""; display: inline-block; width: 0.55em; height: 1.35em; margin-right: 0.35em; vertical-align: -0.3em; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 60' fill='none' stroke='%23e3a44c' stroke-width='2.4' stroke-linecap='round'><path d='M12.5 11 C3 21 17 39 7.5 49'/><circle cx='13.5' cy='7.5' r='3.2' fill='%23e3a44c' stroke='none'/><circle cx='6.5' cy='52.5' r='3.2' fill='%23e3a44c' stroke='none'/><path d='M5.5 29.5 L8.6 30.4 M14.5 29.6 L11.4 28.8' stroke-width='1.6'/></svg>") center / contain no-repeat; }
+/* ===== BETA b3 (Dec 5): switches wherever a control is simply on or off ===== */
+.tgl-wrap { display: inline-flex; align-items: center; gap: 12px; }
+.tgl-wrap .tgl-lbl { white-space: nowrap; }
+input.sw { -webkit-appearance: none; appearance: none; flex: none; width: 40px; height: 22px; margin: 0 6px 0 0; vertical-align: middle; border-radius: 11px; border: 1px solid var(--line); cursor: pointer;
+  background: radial-gradient(circle at 11px 50%, var(--ink2) 0 8px, transparent 8.5px), var(--panel2, rgba(0,0,0,.08)); transition: background .15s; }
+input.sw:checked { border-color: var(--accent); background: radial-gradient(circle at calc(100% - 11px) 50%, #fff 0 8px, transparent 8.5px), var(--accent); }
+input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hc-tog { display: inline-flex; align-items: center; }
+/* ===== BETA b2 (Dec 5): on/off switches in a tidy grid, a clearer About link, the start note higher in the graph ===== */
+.tgl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.tgl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.tgl-lbl { font-size: 0.92rem; color: var(--ink); line-height: 1.2; }
+.tgl-lbl small { display: block; font-size: 0.75rem; color: var(--ink2); }
+.tgl { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel2, rgba(0,0,0,.08)); cursor: pointer; padding: 0; }
+.tgl::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink2); transition: transform .15s, background .15s; }
+.tgl[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.tgl[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
+.tgl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cz-opts { display: block !important; }
+.cz-opts .tgl-grid, .sound-opts .tgl-grid { margin-top: 4px; }
+.cz .tgl-grid { grid-template-columns: 1fr; gap: 6px; }
+@media (max-width: 520px) { .tgl-grid { grid-template-columns: 1fr; } }
+.about-sound { margin-top: 10px; }
+.about-sound > summary { display: inline-block; list-style: none; font-size: 0.95rem; font-weight: bold; color: var(--accent); border: 1px solid var(--accent); border-radius: 18px; padding: 5px 14px; cursor: pointer; }
+.about-sound > summary::-webkit-details-marker { display: none; }
+.about-sound[open] > summary { background: var(--accent); color: #fff; }
+/* The start note sits in the empty middle of the plot: below the 0 dB and split lines, left of the treble roll-off */
+.g-hint { bottom: auto; top: 50%; right: 30%; }
+@media (min-width: 700px) { .pin-top .g-hint { position: absolute; top: 44%; bottom: auto; left: 56px; right: 30%; width: auto; max-width: 420px; margin: 0 auto; font-size: 0.9rem; padding: 8px 12px; } }
 /* ===== BETA (Dec 4): simpler first screen ===== */
 #pinHint[hidden] { display: none !important; }
 @media (max-width: 699px) { #moreCols { display: none; } }   /* the phone table is already short; the enlarged view has every column */
@@ -694,7 +723,7 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
     <summary><span class="fs-t">Wiring</span><span class="fs-s">the split schematic and the push-pull pot</span></summary>
     <div class="sch-wrap" id="schWrap" data-view="sch">
       <div class="sch-bar">
-        <button type="button" class="btn knob-tog" id="knobTog" aria-pressed="true">Knob: pulled up ⇅</button>
+        <span class="tgl-wrap"><span class="tgl-lbl">Knob pulled up<small>off: pushed down</small></span><button type="button" class="tgl" role="switch" id="knobTog" aria-checked="true" aria-label="Knob pulled up (off: pushed down)"></button></span>
       <button type="button" class="why-btn" id="boardBtn" data-sheet="board"><span class="why-i" aria-hidden="true">ⓘ</span> Reading the board <span aria-hidden="true">›</span></button>
 
       </div>
@@ -720,7 +749,7 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
   <p class="hint tiles-note" id="tilesNote" hidden></p>
 
   <div class="graph-wrap o-graph" id="graphWrap"><button type="button" class="zoom-mark cz-open" data-cz="1" aria-label="Expand the graph and the comparison">⤢</button>
-    <div class="graph-title"><span id="gTitle">Tone curve <label class="hc-tog"><input type="checkbox" id="humCurveTog"> Show hum curve</label></span>
+    <div class="graph-title"><span id="gTitle">Tone curve <label class="hc-tog"><input type="checkbox" class="sw" id="humCurveTog"> Show hum curve</label></span>
       <span class="legend" id="legend"></span></div>
     <p class="hint" id="matchNote" style="margin:0 4px 4px" hidden>Levels matched: each curve is shifted to the same overall loudness, as you hear it. The readouts above stay at the guitar's real levels.</p>
     <button type="button" class="g-hint" id="gHint" hidden><span class="bw-narrow">In <b>Setup</b>, pick a split and tap <b>＋ Add to comparison</b></span><span class="bw-wide">Pick a split in <b>Setup</b>, then tap <b>Add to comparison</b> under the graph</span><span id="gHintTail"> to compare it with the humbucker</span>.</button>
@@ -754,25 +783,15 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
     <span id="listenWhat">Listening to: the current setting.</span>
   </div>
   <details class="sound-opts" id="soundOpts"><summary>Sound options</summary>
-    <div class="listen opts-body">
-    <div class="grp"><span class="lbl">Magnetic hum</span>
-      <div class="seg" id="humSw" data-sw="hum" role="group" aria-label="Hum">
-        <button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button>
-      </div></div>
-    <div class="grp"><span class="lbl">Where</span>
-      <div class="seg" id="roomSw" data-sw="room" role="group" aria-label="Where you're playing">
-        <button type="button" data-v="room">Room</button><button type="button" data-v="amp">Next to the amp</button>
-      </div></div>
-    <div class="grp"><span class="lbl">Strings</span>
-      <div class="seg" id="muteSw" data-sw="mute" role="group" aria-label="Strings">
-        <button type="button" data-v="0">Playing</button><button type="button" data-v="1">Muted</button>
-      </div></div>
-    <div class="grp"><span class="lbl">Match levels</span>
-      <div class="seg" id="matchSw" data-sw="match" role="group" aria-label="Match levels">
-        <button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button>
-      </div></div>
+    <div class="opts-body">
+    <div class="tgl-grid">
+      <div class="tgl-row"><span class="tgl-lbl">Magnetic hum</span><button type="button" class="tgl" role="switch" data-sw="hum" aria-checked="false" aria-label="Magnetic hum"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Next to the amp<small>off: in the room</small></span><button type="button" class="tgl" role="switch" data-sw="room" aria-checked="false" aria-label="Next to the amp (off: in the room)"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Strings muted</span><button type="button" class="tgl" role="switch" data-sw="mute" aria-checked="false" aria-label="Strings muted"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Match levels</span><button type="button" class="tgl" role="switch" data-sw="match" aria-checked="false" aria-label="Match levels"></button></div>
     </div>
-    <details class="about-sound"><summary>About the sound</summary>
+    </div>
+    <details class="about-sound"><summary>ⓘ About the sound</summary>
     <p class="hint" style="margin:6px 0 0">Use headphones or a small Bluetooth speaker. A phone's own speaker can't play 60 Hz, so the hum and much of the bass are lost on it. The hum levels come from recordings of a real guitar. In a room (3 ft from the amp), a single coil's hum sits about 50 dB below a played note: faint, and plain only when you mute the strings and listen closely. Next to the amp it's about 33 dB below, so you hear it between notes, and the difference between splits is clear. Each harmonic of the hum is cancelled (or not) as the model predicts for the split. Match levels sets every setting to the same overall loudness (averaged from 80 Hz to 5 kHz) so you hear tone, not volume; the graph shifts to match, and the hum rises too, as it would on your amp. On phone and tablet speakers the hum can sound louder than on headphones or an amp: they can't play 60 Hz itself, but its buzzy upper harmonics land right where those speakers are loudest.</p></details></details>
   </div>
 
@@ -808,10 +827,12 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
       <div class="cz-play"><button class="btn play" id="czPlay" type="button" aria-pressed="false">Play</button><select id="czSound" aria-label="Sound"><option value="note">Single note</option><option value="power">Power chord</option><option value="chord">Open chord</option></select></div>
       <p class="hint cz-what" id="czWhat">Plays Live</p>
       <div class="cz-opts" role="group" aria-label="Sound options">
-        <div class="grp"><span class="lbl">Hum</span><div class="seg" data-sw="hum" role="group" aria-label="Hum"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
-        <div class="grp"><span class="lbl">Where</span><div class="seg" data-sw="room" role="group" aria-label="Where you're playing"><button type="button" data-v="room">Room</button><button type="button" data-v="amp">At the amp</button></div></div>
-        <div class="grp"><span class="lbl">Strings</span><div class="seg" data-sw="mute" role="group" aria-label="Strings"><button type="button" data-v="0">Playing</button><button type="button" data-v="1">Muted</button></div></div>
-        <div class="grp"><span class="lbl">Match levels</span><div class="seg" data-sw="match" role="group" aria-label="Match levels"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+      <div class="tgl-grid">
+      <div class="tgl-row"><span class="tgl-lbl">Magnetic hum</span><button type="button" class="tgl" role="switch" data-sw="hum" aria-checked="false" aria-label="Magnetic hum"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Next to the amp<small>off: in the room</small></span><button type="button" class="tgl" role="switch" data-sw="room" aria-checked="false" aria-label="Next to the amp (off: in the room)"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Strings muted</span><button type="button" class="tgl" role="switch" data-sw="mute" aria-checked="false" aria-label="Strings muted"></button></div>
+      <div class="tgl-row"><span class="tgl-lbl">Match levels</span><button type="button" class="tgl" role="switch" data-sw="match" aria-checked="false" aria-label="Match levels"></button></div>
+    </div>
       </div>
       <!-- The selected row decides which sliders show: Live uses the live controls, a saved row its own -->
       <div id="czCtl"><p class="cz-edit-t" id="czLiveT"></p><p class="hint" id="czLiveNone" style="margin:0">Nothing to adjust on this one.</p></div>
@@ -856,11 +877,11 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
   </div>
   </div>
   </div>
-  <div class="z-bar"><button type="button" class="btn knob-tog" id="zKnob">Knob: pulled up ⇅</button><button type="button" class="btn ghost" id="zSwap">Pot ›</button><button type="button" class="why-btn z-board" id="zBoard"><span class="why-i" aria-hidden="true">ⓘ</span> Reading the board <span aria-hidden="true">›</span></button></div>
+  <div class="z-bar"><span class="tgl-wrap"><span class="tgl-lbl">Knob pulled up</span><button type="button" class="tgl" role="switch" id="zKnob" aria-checked="true" aria-label="Knob pulled up (off: pushed down)"></button></span><button type="button" class="btn ghost" id="zSwap">Pot ›</button><button type="button" class="why-btn z-board" id="zBoard"><span class="why-i" aria-hidden="true">ⓘ</span> Reading the board <span aria-hidden="true">›</span></button></div>
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.04-b1 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b3 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1443,7 +1464,7 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
     drawSch($("svgSch"), up, m, false);
 
     // status line and controls
-    ["knobTog", "zKnob"].forEach(function (id) { $(id).textContent = up ? "Knob: pulled up ⇅" : "Knob: pushed down ⇅"; $(id).setAttribute("aria-pressed", up); });
+    ["knobTog", "zKnob"].forEach(function (id) { $(id).setAttribute("aria-checked", up ? "true" : "false"); });   // BETA: on/off switches
     var msg;
     if (!up) msg = "Pushed down: C1 connects to pad 2, which goes nowhere. The series link wires on C1 are left floating, so both coils work in series as a normal humbucker.";
     else if (m === "short") msg = "Pulled up: C1 connects to pad 1, which is jumpered to ground. The series link wires on C1 now go straight to ground, which shorts out coil 2. Only coil 1 is left: a single coil.";
@@ -1829,10 +1850,11 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
     $("play").setAttribute("aria-pressed", audio.isPlaying());
     [].forEach.call(document.querySelectorAll("#sound button"), function (b) { b.setAttribute("aria-pressed", b.dataset.s === st.sound); });
     // The same four switches sit under Sound options and in the enlarged view: both copies show the same state
-    [].forEach.call(document.querySelectorAll('[data-sw="hum"] button'), function (b) { b.setAttribute("aria-pressed", (b.dataset.v === "1") === st.hum); });
-    [].forEach.call(document.querySelectorAll('[data-sw="room"] button'), function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.room); });
-    [].forEach.call(document.querySelectorAll('[data-sw="mute"] button'), function (b) { b.setAttribute("aria-pressed", (b.dataset.v === "1") === st.mute); });
-    [].forEach.call(document.querySelectorAll('[data-sw="match"] button'), function (b) { b.setAttribute("aria-pressed", (b.dataset.v === "1") === st.match); });
+    // BETA: each option is one on/off switch, in Sound options and in the enlarged view
+    [].forEach.call(document.querySelectorAll("[data-sw]"), function (t) {
+      var n = t.dataset.sw, on = n === "hum" ? st.hum : n === "room" ? st.room === "amp" : n === "mute" ? st.mute : st.match;
+      t.setAttribute("aria-checked", on ? "true" : "false");
+    });
     $("listenWhat").textContent = st.listen ? "Listening to: " + st.listen.label + "." : "Listening to: Setup" + Q + "s current setting.";
     [].forEach.call(document.querySelectorAll("#ledger tbody tr"), function (tr) { var on = tr.dataset.sel === "live" ? !st.listen : (st.listen && tr.dataset.p != null && st.pins[+tr.dataset.p] === st.listen); tr.classList.toggle("listening", !!on); });
   }
@@ -1841,7 +1863,7 @@ body { background-color: var(--bg); background-image: radial-gradient(ellipse at
     syncListen();
   });
   $("sound").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { st.sound = b.dataset.s; syncListen(); } });
-  function onSw(name, fn) { [].forEach.call(document.querySelectorAll('[data-sw="' + name + '"]'), function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) fn(b.dataset.v); }); }); }
+  function onSw(name, fn) { [].forEach.call(document.querySelectorAll('[data-sw="' + name + '"]'), function (t) { t.addEventListener("click", function () { var on = t.getAttribute("aria-checked") !== "true"; fn(name === "room" ? (on ? "amp" : "room") : (on ? "1" : "0")); }); }); }
   onSw("hum", function (v) { st.hum = v === "1"; syncListen(); audio.refresh(); });
   onSw("room", function (v) { st.room = v; syncListen(); audio.refresh(); });
   onSw("mute", function (v) { st.mute = v === "1"; syncListen(); audio.setMute(st.mute); });
