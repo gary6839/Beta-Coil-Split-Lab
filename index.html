@@ -571,8 +571,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .ce-pop { display: contents; }
 #czGraph { position: relative; }
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
-  header h1 { display: none; }
-  .head-row { justify-content: flex-end; }
+  .head-row { justify-content: flex-start; }
   .help-btn { padding: 3px 10px; font-size: 0.78rem; }
   /* readouts inside the graph, in its top corners */
   .pin-top { position: relative; }
@@ -584,6 +583,19 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   .pin-top .tiles .n, .cz .tiles .n, .pin-top .tiles-note { display: none !important; }
   .pin-top .graph-wrap { padding-top: 38px !important; }
   .pin-top #gTitle { font-size: 0; } .pin-top #gTitle .hc-tog { font-size: 0.76rem; }
+  /* b15: no header band; How to use (i) and the Hum curve switch sit in the graph's top row; no legend on the main page */
+  /* b16: title back as one short row; How to use stays as the (i) in the graph */
+  header { display: block !important; margin: 0 0 6px !important; padding: 0 !important; }
+  header h1 { font-size: 1.15rem; }
+  .sheet { padding-top: 8px !important; margin-top: 0 !important; } body { padding-top: 0 !important; margin-top: 0 !important; }
+  .pin-top .graph-title { display: none !important; }
+  .pin-top .tiles { align-items: flex-start; }
+  .pin-top .tiles .tile:has(#tHum) { text-align: right; }
+  .ph-mid { display: inline-flex; align-items: center; gap: 10px; pointer-events: auto; margin-top: 4px; }
+  .ph-mid .hc-tog { font-size: 0.76rem; white-space: nowrap; }
+  .ph-mid .help-btn { padding: 0; width: 26px; height: 26px; font-size: 0.9rem; line-height: 1; border-width: 1.5px; border-radius: 50%; }
+  .cz .ph-mid .help-btn { display: none; }
+  .help-panel { margin-top: 0; }
   /* Wiring: its own bar; the drawings open full screen */
   .o-sch { display: none !important; }
   .ph-wire-bar { display: block; order: 4; width: 100%; padding: 14px 16px; text-align: left; font: inherit; font-family: var(--display); font-style: italic; font-size: 1.05rem; color: var(--ink);
@@ -602,6 +614,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   .cz-tops .tgl { width: 40px; height: 22px; } .cz-tops .tgl::after { width: 16px; height: 16px; } .cz-tops .tgl[aria-checked="true"]::after { transform: translateX(18px); }
   .cz .legend { font-size: 0.72rem; gap: 2px 10px; }
   .cz .graph-wrap { position: relative; padding-top: 38px; }
+  .pin-top canvas { height: 290px; } .comparing .pin-top canvas { height: 225px; }
   .cz .tiles { position: absolute; z-index: 3; top: 8px; left: 12px; right: 12px; display: flex !important; justify-content: space-between; gap: 10px; margin: 0; pointer-events: none; }
   .cz #gTitle { display: none; }
   /* the four sound switches two by two */
@@ -635,7 +648,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   .layout > .results > .o-listen { grid-column: 2; grid-row: 2; margin: 0; }
   .layout > .controls > .o-quick { grid-column: 2; grid-row: 3; margin: 0; }
   .pin-top .tiles { top: 8px; left: 30px; right: 12px; }
-  .o-pin canvas { height: max(150px, calc(100vh - 175px)); }
+  .pin-top canvas, .comparing .pin-top canvas { height: max(150px, calc(100vh - 95px)); }
   .pin-top .hc-tog { white-space: nowrap; }
   body { padding-top: 0 !important; } .sheet { margin-top: 0 !important; padding-top: 8px !important; }
   header { margin: 0 0 6px !important; padding: 0 !important; }
@@ -965,7 +978,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b14 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b16 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1279,7 +1292,12 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     // 60 Hz marker
     ctx.save(); ctx.strokeStyle = css("--warn"); ctx.setLineDash([2, 3]); var hx = X(60);
     ctx.beginPath(); ctx.moveTo(hx, y0); ctx.lineTo(hx, y1); ctx.stroke(); ctx.restore();
-    ctx.fillStyle = css("--warn"); ctx.textAlign = "left"; ctx.fillText("60 Hz hum", hx + 4, y0 + 12);
+    var labelFont = ctx.font;
+    // b16: labels get a halo in the page colour so curves under them don't hide them
+    function haloText(t, x, y, color) {
+      ctx.save(); ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = css("--page"); ctx.strokeText(t, x, y);
+      ctx.fillStyle = color; ctx.fillText(t, x, y); ctx.restore();
+    }
     function line(c, color, w, dash, alpha) {
       ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
       c.forEach(function (v, i) { var x = X(FREQS[i]), y = Y(Math.max(bot, v)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
@@ -1304,7 +1322,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     ctx.fillStyle = hcol; ctx.textAlign = "left"; ctx.font = "600 12px " + css("--body");
     var ly = dy - ds < 14 ? dy - 12 : Math.min(y1 - 4, dy + 4);   // lift the label off the curve when the dot sits on it
     if (ly < y0 + 28) ly = Math.min(y1 - 4, dy + 18);   // ...but not into the "60 Hz hum" label at the top
-    ctx.fillText("hum as heard " + fdB(dotHeard), dx + 10, ly);
+    haloText("hum as heard " + fdB(dotHeard), dx + 10, ly, hcol);
+    ctx.font = labelFont; ctx.textAlign = "left"; haloText("60 Hz hum", hx + 4, y0 + 12, css("--warn"));   // b16: drawn last, over the curves
     }
     var lg = (S ? "" : "<span style='--sw:" + css("--accent") + "'>" + (st.pins.length ? "Preview" : "Current") + "</span>") + "<span class='pt' style='--sw:" + hcol + "'>60 Hz hum</span>" + (st.humCurve && !S ? "<span class='dot' style='--sw:" + hcol + "'>Hum curve</span>" : "") + (hbRow ? "" : "<span class='dash' style='--sw:" + css("--ink3") + "'>Humbucker</span>") + "<span class='dot style='--sw:" + css("--ink3") + "'>Hard split</span>";
     var allL = st.pins.map(function (p) { return p.label; }).concat([last ? last.label : ""]);
@@ -2054,6 +2073,25 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   // BETA b4: the Wiring bar opens the drawings full screen; on phones a tap on the header closes them
   $("phWireBar").addEventListener("click", function () { document.querySelector(".p-sch").click(); });
   document.querySelector("#zoom .z-head").addEventListener("click", function (e) { if (phQ.matches && !e.target.closest("button")) $("zClose").click(); });
+  // BETA b15 (phones): one top row inside the graph: Loudness | Hum curve switch + How to use (i) | Hum
+  var helpEl = $("helpBtn"), helpHome = document.createComment("help"), phMid = document.createElement("span");
+  helpEl.parentNode.insertBefore(helpHome, helpEl); phMid.className = "ph-mid";
+  function setHelpText() { var inMid = helpEl.parentNode === phMid; helpEl.textContent = inMid ? ($("helpPanel").hidden ? "ⓘ" : "✕") : "ⓘ How to use"; }
+  helpEl.addEventListener("click", function () { setHelpText(); if (!$("helpPanel").hidden && phQ.matches) try { $("helpPanel").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} });
+  function placeTop() {
+    var hcText = hcEl.lastChild;
+    if (phQ.matches) {
+      tilesEl.insertBefore(phMid, tilesEl.children[1] || null);
+      if (hcEl.parentNode !== $("czTops")) phMid.appendChild(hcEl);
+      phMid.appendChild(helpEl); if (hcText && hcText.nodeType === 3) hcText.nodeValue = " Hum curve";
+    } else {
+      if (hcEl.parentNode === phMid) $("gTitle").appendChild(hcEl);
+      helpHome.parentNode.insertBefore(helpEl, helpHome.nextSibling); if (hcText && hcText.nodeType === 3) hcText.nodeValue = " Show hum curve";
+    }
+    setHelpText();
+  }
+  if (phQ.addEventListener) phQ.addEventListener("change", function () { placeTop(); update(); });
+  placeTop();
   placePinned();
   loadPreset(); addRef(); renderLedger(); update(); syncListen();
 })();
