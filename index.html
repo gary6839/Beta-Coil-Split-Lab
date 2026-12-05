@@ -567,7 +567,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 }
 
 /* ===== BETA b4 (Dec 5): phone layout, same ideas as the tone simulator. iPad and desktop untouched. ===== */
-.ph-wire-bar, .ce-fold, .ce-pop-h, .cz-tops .cz-knob { display: none; }
+.ph-wire-bar, .ce-fold, .ce-pop-h, .cz-tops .cz-knob, .help-x { display: none; }
 .ce-pop { display: contents; }
 #czGraph { position: relative; }
 @media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
@@ -595,7 +595,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   .ph-mid .hc-tog { font-size: 0.76rem; white-space: nowrap; }
   .ph-mid .help-btn { padding: 0; width: 26px; height: 26px; font-size: 0.9rem; line-height: 1; border-width: 1.5px; border-radius: 50%; }
   .cz .ph-mid .help-btn { display: none; }
-  .help-panel { margin-top: 0; }
+  .help-panel { margin-top: 0; position: relative; }
+  .help-x { display: block !important; margin: 0 0 6px auto; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 4px 12px; border: 1.5px solid var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
   /* Wiring: its own bar; the drawings open full screen */
   .o-sch { display: none !important; }
   .ph-wire-bar { display: block; order: 4; width: 100%; padding: 14px 16px; text-align: left; font: inherit; font-family: var(--display); font-style: italic; font-size: 1.05rem; color: var(--ink);
@@ -668,7 +669,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">ⓘ How to use</button>
   </div>
 </header>
-<div class="help-panel" id="helpPanel" hidden>
+<div class="help-panel" id="helpPanel" hidden><button type="button" class="help-x" id="helpX">✕ Close</button>
   <p class="help-lead">Compare the ways to split a humbucker: a hard short, a resistor, a capacitor, or both. See how each one changes the tone curve, the output, and how much 60 Hz hum the pickup still cancels.</p>
   <ol>
     <li><b>Pick a split.</b> Open <b>Setup</b>, choose a split on the <b>Split</b> tab and tap <b>＋ Add to comparison</b>. The full <b>Humbucker</b> is already on the graph to compare against.</li>
@@ -978,7 +979,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b16 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b17 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1267,7 +1268,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     var S = st.listen, dimA = S ? 0.28 : 1;
     if (S) { var smd = st.match ? S.a.matchDb : 0; hum60 = S.a.hum60 + smd; sig60 = S.a.sig60 + smd; }
     var all = (S ? [] : aC).concat(offC, shC, [hum60]);
-    if (st.humCurve && !S) all = all.concat(humC);
+    var humShow = S ? sh(S.a.humCurve, S.a) : humC;   // b17: the hum curve follows the selected row (phones always have one selected)
+    if (st.humCurve && humShow) all = all.concat(humShow);
     st.pins.forEach(function (p) { all = all.concat(sh(p.a.curve, p.a)); });
     var hiV = Math.max.apply(null, all), loV = Math.min.apply(null, all);
     var top = Math.ceil(hiV / 6) * 6 + 0, bot = Math.max(-48, Math.floor(loV / 6) * 6);
@@ -1310,7 +1312,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     if (S) line(sh(S.a.curve, S.a), css(S.color), 3.5, pinDash(S));
     var dotHeard = S ? S.a.heardDb : a.heardDb;
     var hcol = css("--" + humClass(dotHeard));
-    if (st.humCurve && !S) line(humC, hcol, 1.5, [2, 3]);
+    if (st.humCurve && humShow) line(humShow, hcol, 1.5, [2, 3]);
     if (!S) line(aC, css("--accent"), 3);
     // 60 Hz hum dot: the gap down from the signal curve is the hum rejection
     {
@@ -1325,7 +1327,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     haloText("hum as heard " + fdB(dotHeard), dx + 10, ly, hcol);
     ctx.font = labelFont; ctx.textAlign = "left"; haloText("60 Hz hum", hx + 4, y0 + 12, css("--warn"));   // b16: drawn last, over the curves
     }
-    var lg = (S ? "" : "<span style='--sw:" + css("--accent") + "'>" + (st.pins.length ? "Preview" : "Current") + "</span>") + "<span class='pt' style='--sw:" + hcol + "'>60 Hz hum</span>" + (st.humCurve && !S ? "<span class='dot' style='--sw:" + hcol + "'>Hum curve</span>" : "") + (hbRow ? "" : "<span class='dash' style='--sw:" + css("--ink3") + "'>Humbucker</span>") + "<span class='dot style='--sw:" + css("--ink3") + "'>Hard split</span>";
+    var lg = (S ? "" : "<span style='--sw:" + css("--accent") + "'>" + (st.pins.length ? "Preview" : "Current") + "</span>") + "<span class='pt' style='--sw:" + hcol + "'>60 Hz hum</span>" + (st.humCurve ? "<span class='dot' style='--sw:" + hcol + "'>Hum curve</span>" : "") + (hbRow ? "" : "<span class='dash' style='--sw:" + css("--ink3") + "'>Humbucker</span>") + "<span class='dot style='--sw:" + css("--ink3") + "'>Hard split</span>";
     var allL = st.pins.map(function (p) { return p.label; }).concat([last ? last.label : ""]);
     st.pins.forEach(function (p) { lg += "<span class='pin'>" + pinSwatch(p) + shortLabel(p.label, allL) + "</span>"; });
     $("legend").innerHTML = lg;
@@ -2076,7 +2078,8 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   // BETA b15 (phones): one top row inside the graph: Loudness | Hum curve switch + How to use (i) | Hum
   var helpEl = $("helpBtn"), helpHome = document.createComment("help"), phMid = document.createElement("span");
   helpEl.parentNode.insertBefore(helpHome, helpEl); phMid.className = "ph-mid";
-  function setHelpText() { var inMid = helpEl.parentNode === phMid; helpEl.textContent = inMid ? ($("helpPanel").hidden ? "ⓘ" : "✕") : "ⓘ How to use"; }
+  function setHelpText() { helpEl.textContent = helpEl.parentNode === phMid ? "ⓘ" : "ⓘ How to use"; }   // b17: the panel has its own Close
+  $("helpX").addEventListener("click", function () { helpEl.click(); try { $("pinTop").scrollIntoView({ block: "start" }); } catch (e) {} });
   helpEl.addEventListener("click", function () { setHelpText(); if (!$("helpPanel").hidden && phQ.matches) try { $("helpPanel").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} });
   function placeTop() {
     var hcText = hcEl.lastChild;
