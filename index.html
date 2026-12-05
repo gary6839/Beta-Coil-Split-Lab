@@ -565,6 +565,82 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   #pin[hidden] { display: inline-flex !important; }
   .setup-add, #setupAddNote { display: none !important; }
 }
+
+/* ===== BETA b4 (Dec 5): phone layout, same ideas as the tone simulator. iPad and desktop untouched. ===== */
+.ph-wire-bar, .ce-fold, .ce-pop-h, .cz-tops .cz-knob { display: none; }
+.ce-pop { display: contents; }
+#czGraph { position: relative; }
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
+  header h1 { display: none; }
+  .head-row { justify-content: flex-end; }
+  .help-btn { padding: 3px 10px; font-size: 0.78rem; }
+  /* readouts inside the graph, in its top corners */
+  .pin-top { position: relative; }
+  .pin-top .tiles { position: absolute; z-index: 3; top: 12px; left: 44px; right: 24px; display: flex !important; justify-content: space-between; gap: 10px; margin: 0; pointer-events: none; }
+  .pin-top .tiles .tile, .cz .tiles .tile { border: none; padding: 0; background: none; }
+  .pin-top .tiles .tile:last-of-type, .cz .tiles .tile:last-of-type { text-align: right; }
+  .pin-top .tiles .k, .cz .tiles .k { font-size: 0.68rem; line-height: 1.1; min-height: 0; }
+  .pin-top .tiles .v, .cz .tiles .v { font-family: inherit; font-size: 0.86rem; font-weight: bold; line-height: 1.15; }
+  .pin-top .tiles .n, .cz .tiles .n, .pin-top .tiles-note { display: none !important; }
+  .pin-top .graph-wrap { padding-top: 38px !important; }
+  .pin-top #gTitle { font-size: 0; } .pin-top #gTitle .hc-tog { font-size: 0.76rem; }
+  /* Wiring: its own bar; the drawings open full screen */
+  .o-sch { display: none !important; }
+  .ph-wire-bar { display: block; order: 4; width: 100%; padding: 14px 16px; text-align: left; font: inherit; font-family: var(--display); font-style: italic; font-size: 1.05rem; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+  .ph-wire-bar .fold-hint { display: block; font-family: var(--body); font-style: normal; font-size: 0.8rem; color: var(--ink3); }
+  .zoom .z-head { cursor: pointer; }
+  /* Setup open: the split controls are in Setup, so the quick copy steps aside */
+  .setup-open .pin-top .quick { display: none !important; }
+  /* Enlarged view: no title; the switches share the top row with the X; readouts in the graph's corners */
+  .cz .z-head { display: flex; align-items: center; gap: 10px; }
+  .cz .z-head h3 { display: none; }
+  .cz-tops { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; flex-wrap: wrap; }
+  .cz-tops .hc-tog { font-size: 0.8rem; }
+  .cz-tops .cz-knob { display: inline-flex; align-items: center; gap: 6px; }
+  .cz-tops .cz-knob .tgl-lbl { font-size: 0.8rem; color: var(--ink2); white-space: nowrap; }
+  .cz-tops .tgl { width: 40px; height: 22px; } .cz-tops .tgl::after { width: 16px; height: 16px; } .cz-tops .tgl[aria-checked="true"]::after { transform: translateX(18px); }
+  .cz .legend { font-size: 0.72rem; gap: 2px 10px; }
+  .cz .graph-wrap { position: relative; padding-top: 38px; }
+  .cz .tiles { position: absolute; z-index: 3; top: 8px; left: 12px; right: 12px; display: flex !important; justify-content: space-between; gap: 10px; margin: 0; pointer-events: none; }
+  .cz #gTitle { display: none; }
+  /* the four sound switches two by two */
+  .cz .cz-opts .tgl-grid { grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .cz .cz-opts .tgl-row { padding: 2px 0; gap: 6px; }
+  .cz .cz-opts .tgl-lbl { font-size: 0.8rem; }
+  .cz .cz-opts .tgl-lbl small { font-size: 0.66rem; }
+  /* parts of a saved curve: one button; the menu fills the graph */
+  #cz #czEdit { border: none; padding: 0; background: none; margin-top: 8px; }
+  #cz #czEdit:not(.has-parts) { display: none !important; }
+  #czEdit .cz-edit-t, #czEdit #eNone { display: none !important; }
+  #czEdit .ce-fold { display: block; width: 100%; font: inherit; font-weight: bold; font-size: 0.9rem; padding: 8px 12px; text-align: left; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
+  #czEdit .ce-pop { display: none; }
+  #czGraph > .ce-pop.cover { display: block; position: absolute; inset: 0; z-index: 6; overflow: auto; padding: 10px 14px; box-sizing: border-box;
+    background: var(--page); border: 1px solid var(--accent); border-radius: 4px; }
+  #czGraph > .ce-pop.cover .ce-pop-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; color: var(--ink); }
+  #czGraph > .ce-pop.cover .ce-pop-x { font: inherit; font-size: 1.05rem; border: none; background: none; color: var(--ink); cursor: pointer; padding: 2px 6px; }
+  #czGraph > .ce-pop.cover .q-row { margin: 8px 0; }
+  #czGraph > .ce-pop.cover .q-row.hidden { display: none; }
+}
+/* phone turned sideways: graph on the left; Add, Play and the split controls on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  .layout { display: grid !important; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px 14px; align-items: start; }
+  .layout > .controls > *, .layout > .results > * { grid-column: 1 / -1; }
+  .layout > .results > .o-pin { grid-column: 1; grid-row: 1 / span 4; margin: 0; padding: 0; }
+  .layout > .results > .o-actions { grid-column: 2; grid-row: 1; margin: 0; }
+  .layout > .results > .o-listen { grid-column: 2; grid-row: 2; margin: 0; }
+  .layout > .controls > .o-quick { grid-column: 2; grid-row: 3; margin: 0; }
+  .pin-top .tiles { top: 8px; left: 30px; right: 12px; }
+  .o-pin canvas { height: max(150px, calc(100vh - 175px)); }
+  .pin-top .hc-tog { white-space: nowrap; }
+  body { padding-top: 0 !important; } .sheet { margin-top: 0 !important; padding-top: 8px !important; }
+  header { margin: 0 0 6px !important; padding: 0 !important; }
+  .pin-top .legend { font-size: 0.66rem; gap: 2px 8px; }
+  .pin-top .graph-title { flex-wrap: nowrap; }
+  #pin[hidden] { display: inline-flex !important; }   /* Add to comparison sits on the right, beside the graph */
+  #moreCols, #pinHint, .cz .z-hint { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -719,6 +795,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     <p class="hint setup-add-note" id="setupAddNote" aria-live="polite">Save this split, change something, save again.</p>
     <button type="button" class="btn done-btn" id="setupDone">✓ Done: close Setup</button>
   </details>
+  <button type="button" class="ph-wire-bar o-wbar" id="phWireBar">Wiring <span class="fold-hint">Tap to see the split schematic and the push-pull pot</span></button>
   <details class="fs sch-fold o-sch" id="schFold" open>
     <summary><span class="fs-t">Wiring</span><span class="fs-s">the split schematic and the push-pull pot</span></summary>
     <div class="sch-wrap" id="schWrap" data-view="sch">
@@ -820,7 +897,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 </div>
 <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the split controls -->
 <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
-  <div class="z-head"><h3>Compare</h3><button type="button" class="btn ls-close" id="czClose" aria-label="Close">✕</button></div>
+  <div class="z-head"><h3>Compare</h3><span class="cz-tops" id="czTops"><span class="cz-knob"><span class="tgl-lbl">Knob up</span><button type="button" class="tgl" role="switch" id="czKnob" aria-checked="true" aria-label="Knob pulled up (off: pushed down)"></button></span></span><button type="button" class="btn ls-close" id="czClose" aria-label="Close">✕</button></div>
   <div class="cz-body">
     <div class="cz-graph" id="czGraph"></div>
     <div class="cz-side"><div id="czTable"></div>
@@ -839,8 +916,11 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
       <!-- A saved row is selected: its own controls, which change that saved curve -->
       <div class="quick cz-edit" id="czEdit" hidden>
         <p class="cz-edit-t" id="czEditT"></p>
+        <button type="button" class="ce-fold" id="ceFold" aria-expanded="false">Change this curve's parts ▸</button>
+        <div class="ce-pop" id="cePop"><div class="ce-pop-h"><b>Parts of this curve</b><button type="button" class="ce-pop-x" id="cePopX" aria-label="Close parts">✕</button></div>
         <div class="q-row" id="eRBox"><label for="eR">Resistor <span class="val" id="eRVal"></span></label><input type="range" id="eR" min="0" max="0" step="1"></div>
         <div class="q-row" id="eCBox"><label for="eC">Capacitor <span class="val" id="eCVal"></span></label><input type="range" id="eC" min="0" max="0" step="1"></div>
+        </div>
         <p class="hint" id="eNone" style="margin:0">Nothing to adjust on this one.</p>
       </div>
     </div>
@@ -881,7 +961,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b3 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b13 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1464,7 +1544,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     drawSch($("svgSch"), up, m, false);
 
     // status line and controls
-    ["knobTog", "zKnob"].forEach(function (id) { $(id).setAttribute("aria-checked", up ? "true" : "false"); });   // BETA: on/off switches
+    ["knobTog", "zKnob", "czKnob"].forEach(function (id) { $(id).setAttribute("aria-checked", up ? "true" : "false"); });   // BETA: on/off switches
     var msg;
     if (!up) msg = "Pushed down: C1 connects to pad 2, which goes nowhere. The series link wires on C1 are left floating, so both coils work in series as a normal humbucker.";
     else if (m === "short") msg = "Pulled up: C1 connects to pad 1, which is jumpered to ground. The series link wires on C1 now go straight to ground, which shorts out coil 2. Only coil 1 is left: a single coil.";
@@ -1510,7 +1590,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   }
   function syncEdit() {
     var p = czOpen && st.listen;
-    $("cz").classList.toggle("editing", !!p); $("czEdit").hidden = !p;
+    $("cz").classList.toggle("editing", !!p); $("czEdit").hidden = !p; if (!p) setCeOpen(false);
     var lm = st.method, liveKind = { off: "Humbucker", short: "Hard short", r: "Resistor", c: "Capacitor", rc: "Series R + C", rpc: "Parallel R ∥ C" }[lm];
     $("czLiveT").innerHTML = "Changing <b>Preview</b>: " + liveKind + ". To change its type, use Setup.";
     $("czLiveNone").hidden = !(lm === "off" || lm === "short");
@@ -1520,6 +1600,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     var allL = st.pins.map(function (q) { return q.label; }).concat([last ? last.label : ""]);
     $("czEditT").innerHTML = "Changing the saved curve: <b>" + shortLabel(p.label, allL) + "</b>." + (noLive() ? "" : " Tap Preview to go back to Setup" + Q + "s current setting.");
     $("eRBox").classList.toggle("hidden", !hasR); $("eCBox").classList.toggle("hidden", !hasC); $("eNone").hidden = hasR || hasC;
+    $("czEdit").classList.toggle("has-parts", !!(hasR || hasC)); if (!(hasR || hasC)) setCeOpen(false);
     $("eR").value = p.snap.rIdx; $("eC").value = p.snap.cIdx;
     $("eRVal").textContent = fR(RES[p.snap.rIdx]); $("eCVal").textContent = fC(CAPS[p.snap.cIdx]);
   }
@@ -1534,14 +1615,38 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   $("eC").addEventListener("input", function () { editPin("cIdx", +this.value); });
   $("czPlay").addEventListener("click", function () { $("play").click(); });
   $("czSound").addEventListener("change", function () { st.sound = this.value; syncListen(); if (audio.isPlaying()) audio.refresh(); });
+  // BETA b4 (phones): pieces that move into the enlarged view, and the parts menu that fills the graph
+  var phQ = window.matchMedia("(max-width: 599px), (orientation: landscape) and (max-height: 500px)");
+  var tilesEl = document.querySelector(".pin-top .tiles"), tilesHome = document.createComment("tiles");
+  var hcEl = document.querySelector("#gTitle .hc-tog"), hcHome = document.createComment("hum-curve");
+  function setCeOpen(open) {
+    var home = document.getElementById("czEdit"), pop = document.getElementById("cePop"), f = document.getElementById("ceFold"), g = document.getElementById("czGraph");
+    if (!home || !pop) return;
+    open = !!open && phQ.matches;
+    home.classList.toggle("open", open); f.setAttribute("aria-expanded", open ? "true" : "false");
+    f.textContent = "Change this curve's parts " + (open ? "▾" : "▸");
+    var target = open ? g : home;
+    if (pop.parentNode !== target) { if (target === home) home.insertBefore(pop, document.getElementById("eNone")); else target.appendChild(pop); }
+    pop.classList.toggle("cover", open);
+  }
+  $("ceFold").addEventListener("click", function () { setCeOpen(!$("czEdit").classList.contains("open")); });
+  $("cePopX").addEventListener("click", function () { setCeOpen(false); });
+  $("czKnob").addEventListener("click", function () { $("knobTog").click(); });
   function openCz() {
     if (czOpen) return; czOpen = true;
     $("czGraph").appendChild(gw); $("czTable").appendChild(ldg); $("czCtl").appendChild(qk);
+    if (phQ.matches) {   // BETA b4: readouts in the graph's corners; Show hum curve shares the top row with the close X
+      tilesEl.parentNode.insertBefore(tilesHome, tilesEl); gw.insertBefore(tilesEl, gw.firstChild);
+      hcEl.parentNode.insertBefore(hcHome, hcEl); $("czTops").insertBefore(hcEl, $("czTops").firstChild);
+    }
     $("cz").hidden = false; document.body.classList.add("no-scroll"); update(); syncEdit(); syncListen();
   }
   function closeCz() {
     if (!czOpen) return; czOpen = false;
     gwHome.parentNode.insertBefore(gw, gwHome.nextSibling);
+    if (tilesHome.parentNode) { tilesHome.parentNode.insertBefore(tilesEl, tilesHome); tilesHome.parentNode.removeChild(tilesHome); }
+    if (hcHome.parentNode) { hcHome.parentNode.insertBefore(hcEl, hcHome); hcHome.parentNode.removeChild(hcHome); }
+    setCeOpen(false);
     $("cz").hidden = true; document.body.classList.remove("no-scroll");
     syncEdit(); placePinned(); update();
   }
@@ -1923,9 +2028,11 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     var pinTop = $("pinTop"), phone = !!(phoneMQ && phoneMQ.matches);
     if (phone) pinTop.appendChild(actEl);
     else actHome.parentNode.insertBefore(actEl, actHome.nextSibling);
-    if (phone && setupFold.open) pinTop.appendChild(schWrap);
+    var small = window.matchMedia("(max-width: 599px)").matches;   // BETA b4: phones keep the graph up top; Setup opens in place
+    if (phone && setupFold.open && !small) pinTop.appendChild(schWrap);
     else if (schWrap.parentNode !== schHome.parentNode) schHome.parentNode.insertBefore(schWrap, schHome.nextSibling);
-    document.body.classList.toggle("setup-mode", setupFold.open && !isWide());
+    document.body.classList.toggle("setup-mode", setupFold.open && !isWide() && !small);
+    document.body.classList.toggle("setup-open", setupFold.open && small);
     placeLedger();
   }
   setupFold.addEventListener("toggle", function () {
@@ -1940,6 +2047,9 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   [phoneMQ, wideMQ].forEach(function (mq) { if (mq) { if (mq.addEventListener) mq.addEventListener("change", onLayout); else if (mq.addListener) mq.addListener(onLayout); } });
   setupFold.open = isWide();
   if (phoneMQ && phoneMQ.matches) $("schFold").open = false;   // on phones the schematic shows up top while Setup is open
+  // BETA b4: the Wiring bar opens the drawings full screen; on phones a tap on the header closes them
+  $("phWireBar").addEventListener("click", function () { document.querySelector(".p-sch").click(); });
+  document.querySelector("#zoom .z-head").addEventListener("click", function (e) { if (phQ.matches && !e.target.closest("button")) $("zClose").click(); });
   placePinned();
   loadPreset(); addRef(); renderLedger(); update(); syncListen();
 })();
