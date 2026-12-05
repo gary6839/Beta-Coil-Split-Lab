@@ -915,7 +915,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 </div>
 <!-- Tap the graph or the table: one full-screen view with the graph, the full table and the split controls -->
 <div class="cz" id="cz" role="dialog" aria-modal="true" aria-label="Compare" hidden>
-  <div class="z-head"><h3>Compare</h3><span class="cz-tops" id="czTops"><span class="cz-knob"><span class="tgl-lbl">Knob up</span><button type="button" class="tgl" role="switch" id="czKnob" aria-checked="true" aria-label="Knob pulled up (off: pushed down)"></button></span></span><button type="button" class="btn ls-close" id="czClose" aria-label="Close">✕</button></div>
+  <div class="z-head"><h3>Compare</h3><span class="cz-tops" id="czTops"></span><button type="button" class="btn ls-close" id="czClose" aria-label="Close">✕</button></div>
   <div class="cz-body">
     <div class="cz-graph" id="czGraph"></div>
     <div class="cz-side"><div id="czTable"></div>
@@ -979,7 +979,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b17 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b18 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1569,7 +1569,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
     drawSch($("svgSch"), up, m, false);
 
     // status line and controls
-    ["knobTog", "zKnob", "czKnob"].forEach(function (id) { $(id).setAttribute("aria-checked", up ? "true" : "false"); });   // BETA: on/off switches
+    ["knobTog", "zKnob"].forEach(function (id) { $(id).setAttribute("aria-checked", up ? "true" : "false"); });   // BETA: on/off switches
     var msg;
     if (!up) msg = "Pushed down: C1 connects to pad 2, which goes nowhere. The series link wires on C1 are left floating, so both coils work in series as a normal humbucker.";
     else if (m === "short") msg = "Pulled up: C1 connects to pad 1, which is jumpered to ground. The series link wires on C1 now go straight to ground, which shorts out coil 2. Only coil 1 is left: a single coil.";
@@ -1656,7 +1656,6 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   }
   $("ceFold").addEventListener("click", function () { setCeOpen(!$("czEdit").classList.contains("open")); });
   $("cePopX").addEventListener("click", function () { setCeOpen(false); });
-  $("czKnob").addEventListener("click", function () { $("knobTog").click(); });
   function openCz() {
     if (czOpen) return; czOpen = true;
     $("czGraph").appendChild(gw); $("czTable").appendChild(ldg); $("czCtl").appendChild(qk);
