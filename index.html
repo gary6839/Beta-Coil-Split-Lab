@@ -137,6 +137,7 @@ svg .dot.on { fill: var(--accent); }
     background: var(--accent, #9b3a24) !important; color: #fff !important; border: none !important; flex: 0 0 auto; font-size: 0 !important; line-height: 0; cursor: pointer; }
 .play-round.on { background: var(--ink, #3a2a1c) !important; }
 .btn.play.play-round { width: 46px !important; min-width: 46px !important; max-width: 46px; }
+.z-head .btn.play.zoom-play { width: 38px !important; height: 38px !important; min-width: 38px !important; max-width: 38px; margin-left: auto; margin-right: 8px; }   /* b28: play/pause in the wiring view's header */
 .listen { flex-wrap: wrap; column-gap: 10px; }
 .listen > .play-round + .grp { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
 .listen > .grp > .lbl { display: none; }
@@ -965,7 +966,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 </div>
 <!-- Tap a drawing: it fills the screen; tap it again to go back -->
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zTitle" hidden>
-  <div class="z-head"><h3 id="zTitle"></h3><button type="button" class="btn ls-close" id="zClose" aria-label="Close">✕</button></div>
+  <div class="z-head"><h3 id="zTitle"></h3><button class="btn play play-round zoom-play" id="zPlay" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button><button type="button" class="btn ls-close" id="zClose" aria-label="Close">✕</button></div>
   <div class="z-body" id="zBody"><button type="button" class="z-arrow z-prev" aria-label="Show the schematic">‹</button><button type="button" class="z-arrow z-next" aria-label="Show the pot">›</button></div>
   <div class="dv-dots z-dots" id="zDots" role="group" aria-label="Drawing"><button type="button" data-dv="sch" aria-label="Schematic"></button><button type="button" data-dv="pot" aria-label="Pot"></button></div>
   <div class="z-side">
@@ -997,7 +998,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.06-b27 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.06-b28 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1657,6 +1658,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   $("eR").addEventListener("input", function () { editPin("rIdx", +this.value); });
   $("eC").addEventListener("input", function () { editPin("cIdx", +this.value); });
   $("czPlay").addEventListener("click", function () { $("play").click(); });
+  $("zPlay").addEventListener("click", function () { $("play").click(); });   // b28
   $("czSound").addEventListener("change", function () { st.sound = this.value; syncListen(); if (audio.isPlaying()) { audio.refresh(); audio.repick(); } });
   // BETA b4 (phones): pieces that move into the enlarged view, and the parts menu that fills the graph
   var phQ = window.matchMedia("(max-width: 599px), (orientation: landscape) and (max-height: 500px)");
@@ -2112,7 +2114,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   })();
   function syncListen() {
     var on = audio.isPlaying(), ic = on ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';   // b20: round play / pause
-    ["play", "czPlay"].forEach(function (id) { $(id).innerHTML = ic; $(id).setAttribute("aria-label", on ? "Pause" : "Play"); $(id).classList.toggle("on", on); });
+    ["play", "czPlay", "zPlay"].forEach(function (id) { $(id).innerHTML = ic; $(id).setAttribute("aria-label", on ? "Pause" : "Play"); $(id).classList.toggle("on", on); });
     $("czPlay").setAttribute("aria-pressed", on);
     $("czWhat").textContent = st.listen ? "Plays the selected row" : "Plays Live";
     $("czSound").value = st.sound;
