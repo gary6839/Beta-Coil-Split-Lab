@@ -132,6 +132,17 @@ svg .dot.on { fill: var(--accent); }
 .listen { margin-top: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .listen .lbl { margin: 0 4px 0 0; display: inline; }
 .listen .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* b20: round play/pause, then the three sound buttons on the same line */
+.play-round { width: 46px; height: 46px; min-width: 46px; padding: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center;
+    background: var(--accent, #9b3a24) !important; color: #fff !important; border: none !important; flex: 0 0 auto; font-size: 0 !important; line-height: 0; cursor: pointer; }
+.play-round.on { background: var(--ink, #3a2a1c) !important; }
+.btn.play.play-round { width: 46px !important; min-width: 46px !important; max-width: 46px; }
+.listen { flex-wrap: wrap; column-gap: 10px; }
+.listen > .play-round + .grp { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+.listen > .grp > .lbl { display: none; }
+.listen > .grp .seg { display: flex; flex: 1 1 0; min-width: 0; gap: 6px; }
+.listen > .grp .seg button { flex: 1 1 0; min-width: 0; max-width: 150px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.listen > #listenWhat { flex-basis: 100%; }
 .btn.play { min-width: 92px; }
 .btn.play[aria-pressed="true"] { background: transparent; color: var(--accent); }
 .ledger tr.listening td { background: var(--accent-soft); }
@@ -868,7 +879,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 
   <div class="listen-panel o-listen">
   <div class="listen" role="group" aria-label="Listen">
-    <button class="btn play" id="play" type="button" aria-pressed="false">Play</button>
+    <button class="btn play play-round" id="play" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
     <div class="grp"><span class="lbl">Sound</span>
       <div class="seg" id="sound" role="group" aria-label="Sound">
         <button type="button" data-s="note">Single note</button>
@@ -919,7 +930,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <div class="cz-body">
     <div class="cz-graph" id="czGraph"></div>
     <div class="cz-side"><div id="czTable"></div>
-      <div class="cz-play"><button class="btn play" id="czPlay" type="button" aria-pressed="false">Play</button><select id="czSound" aria-label="Sound"><option value="note">Single note</option><option value="power">Power chord</option><option value="chord">Open chord</option></select></div>
+      <div class="cz-play"><button class="btn play play-round" id="czPlay" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button><select id="czSound" aria-label="Sound"><option value="note">Single note</option><option value="power">Power chord</option><option value="chord">Open chord</option></select></div>
       <p class="hint cz-what" id="czWhat">Plays Live</p>
       <div class="cz-opts" role="group" aria-label="Sound options">
       <div class="tgl-grid">
@@ -979,7 +990,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.05-b19 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.06-b20 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1971,8 +1982,9 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   })();
 
   function syncListen() {
-    $("play").textContent = audio.isPlaying() ? "Stop" : "Play";
-    $("czPlay").textContent = audio.isPlaying() ? "Stop" : "Play"; $("czPlay").setAttribute("aria-pressed", audio.isPlaying());
+    var on = audio.isPlaying(), ic = on ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';   // b20: round play / pause
+    ["play", "czPlay"].forEach(function (id) { $(id).innerHTML = ic; $(id).setAttribute("aria-label", on ? "Pause" : "Play"); $(id).classList.toggle("on", on); });
+    $("czPlay").setAttribute("aria-pressed", on);
     $("czWhat").textContent = st.listen ? "Plays the selected row" : "Plays Live";
     $("czSound").value = st.sound;
     if (typeof syncEdit === "function" && typeof czOpen !== "undefined") syncEdit();
