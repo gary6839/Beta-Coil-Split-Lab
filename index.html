@@ -999,7 +999,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.07-b33 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.07-b34 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -2246,7 +2246,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 (function () {
   // Opened from The Luthier's Guide: the link carries one pickup's recipe and where to go back to.
   var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
-  if (!Q.from || !/^[a-z]+\/[a-z0-9]+$/.test(Q.from)) return;
+  if (!Q.from || !/^[a-z]+\/[a-z0-9-]+$/.test(Q.from)) return;
   var back = document.getElementById('guideBack');
   back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#' + Q.from;
   back.textContent = '‹ ' + (Q.name || "The Luthier's Guide");
