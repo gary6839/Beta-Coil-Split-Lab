@@ -137,7 +137,6 @@ svg .dot.on { fill: var(--accent); }
     background: var(--accent, #9b3a24) !important; color: #fff !important; border: none !important; flex: 0 0 auto; font-size: 0 !important; line-height: 0; cursor: pointer; }
 .play-round.on { background: var(--ink, #3a2a1c) !important; }
 .btn.play.play-round { width: 46px !important; min-width: 46px !important; max-width: 46px; }
-.z-head .btn.play.zoom-play { width: 38px !important; height: 38px !important; min-width: 38px !important; max-width: 38px; margin-left: auto; margin-right: 8px; }   /* b28: play/pause in the wiring view's header */
 .listen { flex-wrap: wrap; column-gap: 10px; }
 .listen > .play-round + .grp { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
 .listen > .grp > .lbl { display: none; }
@@ -677,11 +676,13 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   #moreCols, #pinHint, .cz .z-hint { display: none !important; }
 }
 @media (prefers-color-scheme: dark) { #czGraph > .ce-pop.cover { background: rgba(43, 23, 12, 0.85); } }
+.guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="sheet">
 <header>
+  <a class="guide-back" id="guideBack" hidden></a>
   <div class="head-row">
     <h1>Coil Split Lab<span class="beta-tag">Beta</span></h1>
     <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">ⓘ How to use</button>
@@ -966,7 +967,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 </div>
 <!-- Tap a drawing: it fills the screen; tap it again to go back -->
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zTitle" hidden>
-  <div class="z-head"><h3 id="zTitle"></h3><button class="btn play play-round zoom-play" id="zPlay" type="button" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button><button type="button" class="btn ls-close" id="zClose" aria-label="Close">✕</button></div>
+  <div class="z-head"><h3 id="zTitle"></h3><button type="button" class="btn ls-close" id="zClose" aria-label="Close">✕</button></div>
   <div class="z-body" id="zBody"><button type="button" class="z-arrow z-prev" aria-label="Show the schematic">‹</button><button type="button" class="z-arrow z-next" aria-label="Show the pot">›</button></div>
   <div class="dv-dots z-dots" id="zDots" role="group" aria-label="Drawing"><button type="button" data-dv="sch" aria-label="Schematic"></button><button type="button" data-dv="pot" aria-label="Pot"></button></div>
   <div class="z-side">
@@ -998,7 +999,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.06-b28 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.07-b32 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -1658,7 +1659,6 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   $("eR").addEventListener("input", function () { editPin("rIdx", +this.value); });
   $("eC").addEventListener("input", function () { editPin("cIdx", +this.value); });
   $("czPlay").addEventListener("click", function () { $("play").click(); });
-  $("zPlay").addEventListener("click", function () { $("play").click(); });   // b28
   $("czSound").addEventListener("change", function () { st.sound = this.value; syncListen(); if (audio.isPlaying()) { audio.refresh(); audio.repick(); } });
   // BETA b4 (phones): pieces that move into the enlarged view, and the parts menu that fills the graph
   var phQ = window.matchMedia("(max-width: 599px), (orientation: landscape) and (max-height: 500px)");
@@ -2114,7 +2114,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   })();
   function syncListen() {
     var on = audio.isPlaying(), ic = on ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';   // b20: round play / pause
-    ["play", "czPlay", "zPlay"].forEach(function (id) { $(id).innerHTML = ic; $(id).setAttribute("aria-label", on ? "Pause" : "Play"); $(id).classList.toggle("on", on); });
+    ["play", "czPlay"].forEach(function (id) { $(id).innerHTML = ic; $(id).setAttribute("aria-label", on ? "Pause" : "Play"); $(id).classList.toggle("on", on); });
     $("czPlay").setAttribute("aria-pressed", on);
     $("czWhat").textContent = st.listen ? "Plays the selected row" : "Plays Live";
     $("czSound").value = st.sound;
@@ -2240,6 +2240,26 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   placeTop();
   placePinned();
   loadPreset(); addRef(); renderLedger(); update(); syncListen();
+})();
+</script>
+<script>
+(function () {
+  // Opened from The Luthier's Guide: ?guitar=<id> loads that guitar and shows a link back.
+  var GUIDE_NAMES = { hh: 'Single-cut, two humbuckers', sss: 'S-style, three single coils', hss: 'S-style, humbucker and two single coils', tt: 'T-style, two single coils' };
+  var gid = (location.search.match(/[?&]guitar=([a-z]+)/) || [])[1];
+  if (!gid || !GUIDE_NAMES[gid]) return;
+  var back = document.getElementById('guideBack');
+  back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#guitar/' + gid;
+  back.textContent = '‹ ' + GUIDE_NAMES[gid];
+  back.hidden = false;
+
+  if (gid !== 'hh' && gid !== 'hss') return;
+  // The template humbucker: vintage style (about 8k), 500k pots, .022 cap, low-cap 15 ft cable.
+  var fire = function (el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); };
+  var set = function (id, v, t) { var e = document.getElementById(id); e.value = v; fire(e, t); };
+  set('preset', 'paf', 'change'); set('pot', '500', 'change'); set('tcap', '0.022', 'change');
+  document.querySelector('#cableSw button[data-pf="20"]').click();
+  set('cable', 15, 'input');
 })();
 </script>
 </body>
