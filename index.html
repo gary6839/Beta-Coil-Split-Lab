@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -675,7 +675,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   #pin[hidden] { display: inline-flex !important; }   /* Add to comparison sits on the right, beside the graph */
   #moreCols, #pinHint, .cz .z-hint { display: none !important; }
 }
-@media (prefers-color-scheme: dark) { #czGraph > .ce-pop.cover { background: rgba(43, 23, 12, 0.85); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #czGraph > .ce-pop.cover { background: rgba(43, 23, 12, 0.85); } }
 .guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}
 </style>
 </head>
@@ -999,7 +999,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.07-b32 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.07-b33 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -2244,22 +2244,26 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 </script>
 <script>
 (function () {
-  // Opened from The Luthier's Guide: ?guitar=<id> loads that guitar and shows a link back.
-  var GUIDE_NAMES = { hh: 'Single-cut, two humbuckers', sss: 'S-style, three single coils', hss: 'S-style, humbucker and two single coils', tt: 'T-style, two single coils' };
-  var gid = (location.search.match(/[?&]guitar=([a-z]+)/) || [])[1];
-  if (!gid || !GUIDE_NAMES[gid]) return;
+  // Opened from The Luthier's Guide: the link carries one pickup's recipe and where to go back to.
+  var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
+  if (!Q.from || !/^[a-z]+\/[a-z0-9]+$/.test(Q.from)) return;
   var back = document.getElementById('guideBack');
-  back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#guitar/' + gid;
-  back.textContent = '‹ ' + GUIDE_NAMES[gid];
+  back.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#' + Q.from;
+  back.textContent = '‹ ' + (Q.name || "The Luthier's Guide");
   back.hidden = false;
-
-  if (gid !== 'hh' && gid !== 'hss') return;
-  // The template humbucker: vintage style (about 8k), 500k pots, .022 cap, low-cap 15 ft cable.
+  var num = function (k, lo, hi) { var v = +Q[k]; return isFinite(v) && v >= lo && v <= hi ? v : null; };
   var fire = function (el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); };
-  var set = function (id, v, t) { var e = document.getElementById(id); e.value = v; fire(e, t); };
-  set('preset', 'paf', 'change'); set('pot', '500', 'change'); set('tcap', '0.022', 'change');
-  document.querySelector('#cableSw button[data-pf="20"]').click();
-  set('cable', 15, 'input');
+  var dcr = num('dcr', 4000, 16000), pot = num('pot', 250, 500), capI = num('cap', 0, 2), pf = num('pf', 20, 50), len = num('len', 3, 30);
+
+  if (Q.type !== 'hb') return;
+  // Nearest humbucker type to the guide's resistance.
+  var preset = !dcr || dcr <= 10500 ? 'paf' : dcr <= 14500 ? 'med' : 'hot';
+  var set = function (id, v, ev) { var e = document.getElementById(id); e.value = v; fire(e, ev); };
+  set('preset', preset, 'change');
+  if (pot === 250 || pot === 500) set('pot', String(pot), 'change');
+  if (capI !== null) set('tcap', ['0.015', '0.022', '0.047'][capI], 'change');
+  if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#cableSw button[data-pf="' + pf + '"]').click();
+  if (len) set('cable', len, 'input');
 })();
 </script>
 </body>
