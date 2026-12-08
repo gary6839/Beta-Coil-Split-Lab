@@ -676,13 +676,14 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   #moreCols, #pinHint, .cz .z-hint { display: none !important; }
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #czGraph > .ce-pop.cover { background: rgba(43, 23, 12, 0.85); } }
-.guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}
+.guide-back{display:block;grid-column:1/-1;order:-1;font-size:15px;margin:0 0 6px;color:inherit;opacity:.8;text-decoration:none}.guide-back:hover{opacity:1;text-decoration:underline}.guide-back[hidden]{display:none}.guide-save{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 10px}.guide-save[hidden]{display:none}.guide-save button{font:inherit;font-size:15px;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:6px;padding:8px 14px;cursor:pointer;min-height:40px}.guide-save small{font-size:13px;opacity:.8}
 </style>
 </head>
 <body>
 <div class="sheet">
 <header>
   <a class="guide-back" id="guideBack" hidden></a>
+  <div class="guide-save" id="guideSave" hidden><button type="button" id="guideSaveBtn"></button><small id="guideSaveNote" hidden>Pots, tone cap and cable are shared: saving changes every position.</small></div>
   <div class="head-row">
     <h1>Coil Split Lab<span class="beta-tag">Beta</span></h1>
     <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">ⓘ How to use</button>
@@ -999,7 +1000,7 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   <p class="hint z-hint">Switch drawings with the dots, the arrows or the Pot button, or swipe. Tap the drawing to go back. Pinch to see it bigger.</p>
   </div>
 </div>
-<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.08-b45 (from build 2026.12.04-1)</footer>
+<footer>© 2026 G$ Luthier Services. All rights reserved. · Coil Split Lab beta build 2026.12.08-b52 (from build 2026.12.04-1)</footer>
 </div>
 
 <script>
@@ -2264,6 +2265,30 @@ input.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
   if (capI !== null) set('tcap', ['0.015', '0.022', '0.047'][capI], 'change');
   if (pf === 20 || pf === 30 || pf === 50) document.querySelector('#cableSw button[data-pf="' + pf + '"]').click();
   if (len) set('cable', len, 'input');
+})();
+</script>
+<script>
+(function () {
+  // Save the split back to the guide: "Save split to neck humbucker" (or "Save as my guitar" from a template)
+  var Q = {}; location.search.replace(/[?&]([a-z]+)=([^&]*)/g, function (m, k, v) { try { Q[k] = decodeURIComponent(v); } catch (e) {} });
+  var m = (Q.from || '').match(/^guitar\/([a-z0-9]+)$/); if (!m || !Q.pos || Q.type !== 'hb') return;
+  var gid = m[1], tmpl = ['hh', 'sss', 'hss', 'tt'].indexOf(gid) >= 0, box = document.getElementById('guideSave'), btn = document.getElementById('guideSaveBtn'), note = document.getElementById('guideSaveNote');
+  btn.textContent = tmpl ? 'Save as my guitar (' + Q.pos + ' split)' : 'Save split to ' + Q.pos + ' humbucker';
+  box.hidden = false;
+  var state = function () { var c = document.querySelector('#cableSw button[aria-pressed="true"]');
+    return { pot: document.getElementById('pot').value, tcap: document.getElementById('tcap').value, pf: c ? c.getAttribute('data-pf') : null, len: document.getElementById('cable').value }; };
+  var start = state();
+  var check = function () { var s = state(); note.hidden = s.pot === start.pot && s.tcap === start.tcap && s.pf === start.pf && s.len === start.len; };
+  document.addEventListener('click', function () { setTimeout(check, 0); }); document.addEventListener('input', check); document.addEventListener('change', check);
+  btn.addEventListener('click', function () {
+    var mb = document.querySelector('#method button[aria-pressed="true"]'), meth = mb ? mb.getAttribute('data-m') : 'off', label = mb ? mb.textContent : 'Humbucker';
+    var rv = document.getElementById('rVal').textContent, cv = document.getElementById('cVal').textContent;
+    if (meth === 'r') label += ', ' + rv; else if (meth === 'c') label += ', ' + cv; else if (meth === 'rc' || meth === 'rpc') label += ', ' + rv + ' and ' + cv;
+    if (meth === 'off') label = 'none';
+    var s = state(), capMap = { '0.015': '.015', '0.022': '.022', '0.047': '.047' };
+    var d = { gid: gid, pos: Q.pos, kind: 'split', split: { m: meth, label: label }, pot: +s.pot, cap: capMap[s.tcap] || null, pf: s.pf ? +s.pf : null, len: +s.len };
+    location.href = (location.protocol === 'file:' ? '../luthiers-guide/index.html' : 'https://gary6839.github.io/luthiers-guide/') + '#apply/' + encodeURIComponent(JSON.stringify(d));
+  });
 })();
 </script>
 </body>
